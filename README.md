@@ -1,6 +1,13 @@
 # Frontier Ledger
 
-Strategic finance intelligence tracker for frontier companies.
+Strategic finance intelligence tracker for frontier companies. Features a public-facing dashboard and password-protected admin panel.
+
+## Features
+
+- **Public Dashboard**: Browse companies, filter by sector/status, view strategic briefs
+- **Runway Model**: Interactive burn rate calculator with scenario analysis
+- **Admin Panel**: Password-protected CRUD interface at `/admin`
+- **Supabase Backend**: Real-time database with row-level security
 
 ## Quick Start
 
@@ -10,91 +17,76 @@ npm install
 
 # Run locally
 npm run dev
-
-# Build for production
-npm run build
 ```
+
+Visit `http://localhost:5173` for the main site, `/admin` for the admin panel.
 
 ## Deploy to Vercel
 
-1. Push this repo to GitHub
-2. Go to [vercel.com](https://vercel.com)
-3. Click "New Project" → Import your repo
-4. Click "Deploy" (Vercel auto-detects Vite)
-5. Done! Your site is live at `your-project.vercel.app`
+1. Push to GitHub
+2. Go to [vercel.com](https://vercel.com) → New Project → Import repo
+3. Add environment variables in Vercel dashboard:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+   - `VITE_ADMIN_PASSWORD`
+4. Deploy
 
-Or use the CLI:
+**Important**: Set these in Vercel's Environment Variables settings, not in a committed file.
 
-```bash
-npm i -g vercel
-vercel
-```
+## Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `VITE_SUPABASE_URL` | Your Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon/public key |
+| `VITE_ADMIN_PASSWORD` | Password for `/admin` access |
 
 ## How It Works
 
 ### For Visitors
-- Browse all tracked companies
-- Click any card to see details + runway model
-- **Play with the numbers** - change headcount, $/head, capex in the modal
-- Changes are local only (playground mode) - they won't affect what others see
+- View all tracked companies
+- Filter by sector (Defense, Space, Biotech, Energy, etc.)
+- Filter by status (Monitoring, Diligence, Outreach, Engaged, Archived)
+- Click any company to see detailed brief + runway model
+- Play with runway numbers locally (doesn't persist)
 
-### For You (Updating Data)
-Edit `src/data/companies.json` and push to GitHub. Vercel auto-redeploys.
+### For You (Admin)
+1. Go to `/admin`
+2. Enter your password
+3. Add, edit, or delete companies
+4. Changes save to Supabase and appear on the public site immediately
 
-To add a company:
-```json
-{
-  "id": 7,
-  "name": "New Company",
-  "sector": "defense",
-  "status": "watching",
-  "raised": "$50M",
-  "stage": "Series A",
-  "hq": "Austin, TX",
-  "founded": 2022,
-  "tagline": "One-line description",
-  "lastRoundDate": "2024-01-01",
-  "lastRoundAmount": 50,
-  "estimatedHeadcount": 75,
-  "burnPerHead": 200000,
-  "nonHeadcountBurn": 5,
-  "cfoNotes": "**Section Header:**\nYour analysis here\n\n- Bullet point\n- Another bullet",
-  "addedAt": "2026-01-20"
-}
+## Database Schema
+
+The Supabase `companies` table:
+
+```sql
+CREATE TABLE companies (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  sector TEXT NOT NULL,
+  status TEXT NOT NULL,
+  raised TEXT,
+  stage TEXT,
+  hq TEXT,
+  founded INTEGER,
+  tagline TEXT,
+  last_round_date DATE,
+  last_round_amount NUMERIC,
+  estimated_headcount INTEGER,
+  burn_per_head INTEGER DEFAULT 200000,
+  non_headcount_burn NUMERIC DEFAULT 0,
+  cfo_notes TEXT,
+  added_at DATE DEFAULT CURRENT_DATE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
 ```
 
-### Sectors
-- `defense` - Defense tech
-- `space` - Space & aerospace  
-- `biotech` - Biotech & longevity
-- `energy` - Energy & nuclear
-- `charter-cities` - New cities & network states
-- `fintech` - Financial technology
-- `hardware` - Hardware & manufacturing
+## Security Notes
 
-### Status
-- `watching` - On radar, monitoring
-- `researching` - Active diligence
-- `outreach` - Reached out / in contact
-- `in-talks` - Active conversations
-- `passed` - Archived / passed
-
-## Runway Model
-
-The burn model calculates:
-
-```
-Monthly Burn = (Headcount × $/Head) / 12 + (Non-Headcount Burn / 12)
-Runway = Cash Remaining / Monthly Burn
-```
-
-Visitors can adjust the inputs to model scenarios, but their changes don't persist.
-
-## Custom Domain
-
-In Vercel dashboard → Settings → Domains → Add `ledger.williamhwang.me` (or whatever subdomain)
-
-Then add a CNAME record in your DNS pointing to `cname.vercel-dns.com`
+- Admin password is checked client-side (simple protection)
+- Supabase row-level security allows public reads but blocks writes without service key
+- For production, consider adding Supabase Auth for proper admin authentication
 
 ---
 

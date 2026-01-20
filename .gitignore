@@ -4,7 +4,7 @@ node_modules
 # Build output
 dist
 
-# Local env files
+# Local env files - IMPORTANT: don't commit .env with real credentials
 .env
 .env.local
 .env.*.local
@@ -12,12 +12,12 @@ dist
 # Logs
 *.log
 
-# Editor directories
+# Editor
 .idea
 .vscode
 *.swp
 *.swo
 
-# OS files
+# OS
 .DS_Store
 Thumbs.db
